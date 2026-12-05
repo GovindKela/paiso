@@ -1,0 +1,59 @@
+# Base config. Secrets come from environment variables only.
+# Local development: run with the "dev" profile (see application-dev.yml).
+spring:
+  application:
+    name: paiso-backend
+  datasource:
+    url: ${PAISO_DB_URL}
+    username: ${PAISO_DB_USERNAME}
+    password: ${PAISO_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  mvc:
+    problemdetails:
+      enabled: true
+  servlet:
+    multipart:
+      # Profile photos: 2 MB per file; anything bigger is rejected before reaching our code.
+      max-file-size: 2MB
+      max-request-size: 3MB
+
+server:
+  port: 8080
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+paiso:
+  security:
+    jwt:
+      # Base64-encoded HMAC key, at least 256 bits (32 bytes).
+      secret: ${PAISO_JWT_SECRET}
+      issuer: paiso
+      access-token-ttl: 15m
+    refresh-token:
+      ttl: 7d
+    login:
+      max-failed-attempts: 5
+      lockout-duration: 15m
+    rate-limit:
+      requests-per-window: 10
+      window: 1m

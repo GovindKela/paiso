@@ -1,0 +1,8 @@
+# LOCAL DEVELOPMENT ONLY: running the backend outside Docker (./mvnw spring-boot:run -Dspring-boot.run.profiles=dev).
+# Reads secrets from the repo-root .env (the same file docker-compose uses) and points at the
+# Postgres container's localhost port. No secrets live in this file.
+spring:
+  config:
+    import: optional:file:../.env[.properties]
+  datasource:
+    url: ${PAISO_DB_URL:jdbc:postgresql://localhost:5432/${PAISO_DB_NAME:paiso}}

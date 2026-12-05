@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+/* Paiso palette: deep green for trust, warm gold accent (coins), soft paper background.
+   Components use these names only, so dark mode is just a different set of values below. */
+@theme {
+  --color-brand-50: #eef7f4;
+  --color-brand-100: #d5ece4;
+  --color-brand-600: #157a66;
+  --color-brand-700: #0f5c4d;
+  --color-brand-800: #0b463b;
+  --color-brand-900: #08332b;
+  --color-gold-300: #f4c95d;
+  --color-gold-400: #e9b23a;
+  --color-paper: #f7f5ef;
+  --color-surface: #ffffff;
+  --color-ink: #1c2421;
+  --color-muted: #55615c;
+  /* Green used for text and links (brand-700 is for filled buttons). */
+  --color-accent: #0f5c4d;
+  --color-danger: #b42318;
+  --color-danger-bg: #fdecea;
+  --color-success: #146c43;
+  --color-success-bg: #e6f4ec;
+  --color-warning: #b45309;
+
+  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Dark theme: chosen in Profile (System / Light / Dark); the class is set before first paint by
+   the inline script in index.html. Text tokens keep at least 4.5:1 on paper and surface. */
+.dark {
+  color-scheme: dark;
+  --color-brand-50: #16302a;
+  --color-brand-100: #1e4038;
+  --color-brand-600: #34a487;
+  --color-brand-700: #13705c;
+  --color-brand-800: #0f5c4d;
+  --color-paper: #0e1412;
+  --color-surface: #172019;
+  --color-ink: #e6ece9;
+  --color-muted: #9aa8a2;
+  --color-accent: #6fd3b5;
+  --color-danger: #f0776c;
+  --color-danger-bg: #3a1714;
+  --color-success: #4cc38a;
+  --color-success-bg: #12301f;
+  --color-warning: #e6a23c;
+}
+
+html {
+  /* 17px base: easier reading for older users without looking oversized. */
+  font-size: 106.25%;
+}
+
+body {
+  @apply bg-paper text-ink antialiased;
+}

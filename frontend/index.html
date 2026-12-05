@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Paiso - simple money management for every age." />
+    <meta name="theme-color" content="#0f5c4d" />
+    <title>Log in · Paiso</title>
+    <script>
+      // Apply the saved theme before first paint so dark mode never flashes white.
+      // Keep in sync with src/theme/theme.js (same storage key and values).
+      (function () {
+        try {
+          var pref = localStorage.getItem('paiso-theme') || 'system'
+          var dark = pref === 'dark' || (pref === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+          if (dark) document.documentElement.classList.add('dark')
+        } catch (e) {}
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

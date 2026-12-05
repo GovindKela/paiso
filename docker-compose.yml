@@ -1,0 +1,44 @@
+# Postgres + backend. Secrets come from ./.env (copy .env.example, never commit .env).
+# Start:  docker compose up -d --build
+# Ports are bound to 127.0.0.1 only, so nothing is reachable from other machines on the network.
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: paiso-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${PAISO_DB_NAME:?set in .env}
+      POSTGRES_USER: ${PAISO_DB_USERNAME:?set in .env}
+      POSTGRES_PASSWORD: ${PAISO_DB_PASSWORD:?set in .env}
+    ports:
+      - "127.0.0.1:5432:5432" # for TablePlus / local tools
+    volumes:
+      - paiso-pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    image: paiso-backend:local
+    container_name: paiso-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PAISO_DB_URL: jdbc:postgresql://postgres:5432/${PAISO_DB_NAME}
+      PAISO_DB_USERNAME: ${PAISO_DB_USERNAME}
+      PAISO_DB_PASSWORD: ${PAISO_DB_PASSWORD}
+      PAISO_JWT_SECRET: ${PAISO_JWT_SECRET:?set in .env}
+    ports:
+      - "127.0.0.1:8080:8080" # the frontend dev server proxies /api here
+    deploy:
+      resources:
+        limits:
+          memory: 768m
+
+volumes:
+  paiso-pgdata:

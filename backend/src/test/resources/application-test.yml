@@ -1,0 +1,7 @@
+paiso:
+  security:
+    jwt:
+      secret: dGVzdC1vbmx5LXBhaXNvLWp3dC1zZWNyZXQta2V5LTMyYnl0ZXMh
+    rate-limit:
+      # Integration tests send many requests from one IP; the limiter has its own unit test.
+      requests-per-window: 1000
