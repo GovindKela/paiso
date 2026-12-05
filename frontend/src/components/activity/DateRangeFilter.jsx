@@ -2,16 +2,17 @@ import { useState } from 'react'
 import { datePresets, formatRange, toISODate, validateRange } from '../../utils/dates.js'
 import { inputBase, inputBorder, labelBase } from '../ui/fieldStyles.js'
 
-const chipBase =
-  'rounded-full border px-4 py-2 text-base font-semibold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-gold-400'
-const chipOn = 'border-brand-700 bg-brand-700 text-white'
-const chipOff = 'border-ink/15 bg-surface text-ink hover:border-brand-600'
+// Choices in the dropdown; "This month" is the default range.
+const PRESET_IDS = ['this-month', 'last-7', 'last-month', 'last-3-months']
 
-/** Preset chips plus a custom from/to picker. Calls onChange({ from, to }) with "YYYY-MM-DD" dates. */
+/**
+ * Activity's header: the title and the range on one line, a small range dropdown on the right, and the
+ * from/to pickers only when "Custom" is chosen. Calls onChange({ from, to }) with "YYYY-MM-DD" dates.
+ */
 export default function DateRangeFilter({ from, to, onChange }) {
   const [now] = useState(() => new Date())
   const today = toISODate(now)
-  const presets = datePresets(now)
+  const presets = datePresets(now).filter((p) => PRESET_IDS.includes(p.id))
   const activePreset = presets.find((p) => p.from === from && p.to === to)
 
   const [customOpen, setCustomOpen] = useState(!activePreset)
@@ -19,17 +20,17 @@ export default function DateRangeFilter({ from, to, onChange }) {
   const [draftTo, setDraftTo] = useState(to)
   const [error, setError] = useState('')
 
-  function choosePreset(preset) {
+  function choose(value) {
+    setError('')
+    if (value === 'custom') {
+      setDraftFrom(from)
+      setDraftTo(to)
+      setCustomOpen(true)
+      return
+    }
     setCustomOpen(false)
-    setError('')
+    const preset = presets.find((p) => p.id === value)
     onChange({ from: preset.from, to: preset.to })
-  }
-
-  function openCustom() {
-    setDraftFrom(from)
-    setDraftTo(to)
-    setError('')
-    setCustomOpen(true)
   }
 
   function applyCustom(event) {
@@ -39,22 +40,32 @@ export default function DateRangeFilter({ from, to, onChange }) {
     if (!problem) onChange({ from: draftFrom, to: draftTo })
   }
 
-  const isCustom = customOpen || !activePreset
+  const selected = customOpen || !activePreset ? 'custom' : activePreset.id
 
   return (
     <section aria-label="Date range" className="space-y-4">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Quick date ranges">
-        {presets.map((p) => {
-          const on = !isCustom && activePreset?.id === p.id
-          return (
-            <button key={p.id} type="button" aria-pressed={on} onClick={() => choosePreset(p)} className={`${chipBase} ${on ? chipOn : chipOff}`}>
-              {p.label}
-            </button>
-          )
-        })}
-        <button type="button" aria-pressed={isCustom} aria-expanded={customOpen} onClick={openCustom} className={`${chipBase} ${isCustom ? chipOn : chipOff}`}>
-          Custom
-        </button>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h1 className="text-2xl font-bold text-ink">Activity</h1>
+          <span className="text-base text-muted">{formatRange(from, to)}</span>
+        </div>
+        <div className="relative">
+          <label htmlFor="range-preset" className="sr-only">Date range</label>
+          <select
+            id="range-preset"
+            value={selected}
+            onChange={(e) => choose(e.target.value)}
+            className="h-10 cursor-pointer appearance-none rounded-lg border border-ink/15 bg-surface pr-9 pl-3 text-sm font-semibold text-ink hover:border-brand-600 focus:outline-none focus-visible:outline-3 focus-visible:outline-gold-400"
+          >
+            {presets.map((p) => (
+              <option key={p.id} value={p.id}>{p.label}</option>
+            ))}
+            <option value="custom">Custom</option>
+          </select>
+          <svg viewBox="0 0 24 24" className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </div>
       </div>
 
       {customOpen && (
@@ -100,10 +111,6 @@ export default function DateRangeFilter({ from, to, onChange }) {
           <p className="w-full text-sm text-muted">Up to 1 year, ending today or earlier.</p>
         </form>
       )}
-
-      <p className="text-base text-muted">
-        Showing <span className="font-semibold text-ink">{formatRange(from, to)}</span>
-      </p>
     </section>
   )
 }

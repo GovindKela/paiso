@@ -3,6 +3,9 @@ package com.paiso.service;
 import com.paiso.dto.request.TransactionRequest;
 import com.paiso.dto.response.TransactionResponse;
 import com.paiso.entity.ManualTransaction;
+import com.paiso.entity.MerchantCategoryRule;
+import com.paiso.entity.enums.ReviewStatus;
+import com.paiso.entity.enums.TransactionCategory;
 import com.paiso.entity.User;
 import com.paiso.exception.InvalidRequestException;
 import com.paiso.exception.InvalidTokenException;
@@ -11,6 +14,7 @@ import com.paiso.mapper.TransactionMapper;
 import com.paiso.entity.enums.TransactionDirection;
 import com.paiso.repository.FixedExpenseRepository;
 import com.paiso.repository.ManualTransactionRepository;
+import com.paiso.repository.MerchantCategoryRuleRepository;
 import com.paiso.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,14 +36,17 @@ public class TransactionService {
     private final ManualTransactionRepository repository;
     private final UserRepository userRepository;
     private final FixedExpenseRepository fixedExpenseRepository;
+    private final MerchantCategoryRuleRepository ruleRepository;
     private final TransactionMapper mapper;
     private final Clock clock;
 
     public TransactionService(ManualTransactionRepository repository, UserRepository userRepository,
-                              FixedExpenseRepository fixedExpenseRepository, TransactionMapper mapper, Clock clock) {
+                              FixedExpenseRepository fixedExpenseRepository, MerchantCategoryRuleRepository ruleRepository,
+                              TransactionMapper mapper, Clock clock) {
         this.repository = repository;
         this.userRepository = userRepository;
         this.fixedExpenseRepository = fixedExpenseRepository;
+        this.ruleRepository = ruleRepository;
         this.mapper = mapper;
         this.clock = clock;
     }
@@ -55,7 +62,9 @@ public class TransactionService {
     @Transactional
     public TransactionResponse update(UUID userId, UUID transactionId, TransactionRequest request) {
         ManualTransaction transaction = findOwned(userId, transactionId);
+        TransactionCategory before = transaction.getCategory();
         apply(userId, transaction, request);
+        learnCategory(userId, transaction, before);
         return mapper.toResponse(transaction);
     }
 
@@ -81,6 +90,16 @@ public class TransactionService {
                 request.fixedExpenseId());
     }
 
+    /** Re-categorising an imported transaction teaches Paiso that merchant's category for future imports. */
+    private void learnCategory(UUID userId, ManualTransaction transaction, TransactionCategory before) {
+        if (transaction.getMerchantKey() == null || transaction.getCategory() == before) {
+            return;
+        }
+        ruleRepository.findByUserIdAndMerchantKey(userId, transaction.getMerchantKey())
+                .ifPresentOrElse(rule -> rule.setCategory(transaction.getCategory()),
+                        () -> ruleRepository.save(new MerchantCategoryRule(userId, transaction.getMerchantKey(), transaction.getCategory())));
+    }
+
     static void validate(TransactionRequest request, Instant now) {
         if (request.occurredAt().isAfter(now.plus(CLOCK_SKEW))) {
             throw new InvalidRequestException("INVALID_DATE", "The date and time can't be in the future.");
@@ -97,6 +116,7 @@ public class TransactionService {
     /** Someone else's transaction is "not found", so ids reveal nothing. */
     private ManualTransaction findOwned(UUID userId, UUID transactionId) {
         return repository.findByIdAndUserId(transactionId, userId)
+                .filter(t -> t.getReviewStatus() != ReviewStatus.DISMISSED) // dismissed SMS rows are hidden, not editable
                 .orElseThrow(() -> new NotFoundException("TRANSACTION_NOT_FOUND", "Transaction not found."));
     }
 }

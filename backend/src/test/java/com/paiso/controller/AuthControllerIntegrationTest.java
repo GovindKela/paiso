@@ -66,6 +66,33 @@ class AuthControllerIntegrationTest {
     }
 
     @Test
+    void androidClientGetsRefreshTokenInBodyAndNoCookie() throws Exception {
+        register("+91 98888 77777", null);
+
+        MvcResult login = mockMvc.perform(post("/api/v1/auth/login").header("X-Paiso-Client", "android")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"phone\":\"+919888877777\",\"password\":\"" + PASSWORD + "\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.refreshToken").isNotEmpty())
+                .andExpect(header().doesNotExist("Set-Cookie"))
+                .andReturn();
+        String refreshToken = login.getResponse().getContentAsString().replaceAll(".*\"refreshToken\":\"([^\"]+)\".*", "$1");
+
+        MvcResult refreshed = mockMvc.perform(post("/api/v1/auth/refresh").header("X-Paiso-Client", "android")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"refreshToken\":\"" + refreshToken + "\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.refreshToken").isNotEmpty())
+                .andReturn();
+        String rotated = refreshed.getResponse().getContentAsString().replaceAll(".*\"refreshToken\":\"([^\"]+)\".*", "$1");
+
+        mockMvc.perform(post("/api/v1/auth/logout").contentType(MediaType.APPLICATION_JSON).content("{\"refreshToken\":\"" + rotated + "\"}"))
+                .andExpect(status().isNoContent());
+        mockMvc.perform(post("/api/v1/auth/refresh").header("X-Paiso-Client", "android")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"refreshToken\":\"" + rotated + "\"}"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void wrongPasswordAndUnknownPhoneGiveSameResponse() throws Exception {
         register("+44 7911 123456", null);
 

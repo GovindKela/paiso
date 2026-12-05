@@ -47,9 +47,11 @@ export default function FixedExpenseList({ expenses, currency, onChanged, showPa
                 <FixedCategoryIcon category={e.category} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-base font-semibold text-ink">{e.name}</span>
-                  <span className={`block text-sm ${e.paidThisMonth ? 'text-success' : 'text-muted'}`}>
-                    {e.paidThisMonth ? `Paid ${formatMoney(e.paidAmount, currency)} this month` : dueLabel(e, today)}
-                  </span>
+                  {(e.paidThisMonth || e.dueDate) && (
+                    <span className={`block text-sm ${e.paidThisMonth ? 'text-success' : 'text-muted'}`}>
+                      {e.paidThisMonth ? `Paid ${formatMoney(e.paidAmount, currency)} this month` : dueLabel(e, today)}
+                    </span>
+                  )}
                 </span>
                 <span className="shrink-0 text-base font-bold text-ink tabular-nums">{formatMoney(e.amount, currency)}</span>
               </button>

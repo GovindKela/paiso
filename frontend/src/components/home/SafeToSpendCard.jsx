@@ -25,6 +25,7 @@ function Line({ label, value, strong, minus, currency }) {
  */
 export default function SafeToSpendCard({ safeToSpend, today, currency }) {
   const [period, setPeriod] = useState(safeToSpend.preferredPeriod ?? 'MONTH')
+  const [showInfo, setShowInfo] = useState(false)
   const figures = safeToSpend[KEY[period]]
   const b = safeToSpend.breakdown
 
@@ -51,24 +52,40 @@ export default function SafeToSpendCard({ safeToSpend, today, currency }) {
         ))}
       </div>
 
+      <div className="mx-auto -mt-3 flex max-w-xs justify-end">
+        <button
+          type="button"
+          onClick={() => setShowInfo((v) => !v)}
+          aria-expanded={showInfo}
+          aria-controls="safe-to-spend-info"
+          aria-label="How is this worked out?"
+          title="How is this worked out?"
+          className={`flex size-8 items-center justify-center rounded-full focus-visible:outline-3 focus-visible:outline-gold-400 ${showInfo ? 'bg-brand-50 text-accent' : 'text-muted hover:bg-brand-50 hover:text-accent'}`}
+        >
+          <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01" />
+          </svg>
+        </button>
+      </div>
+
       <SafeToSpendMeter amount={figures.amount} limit={figures.limit} currency={currency} period={period} />
 
-      <details className="group rounded-xl border border-ink/10 px-4 py-3">
-        <summary className="cursor-pointer list-none text-sm font-semibold text-accent focus-visible:outline-3 focus-visible:outline-gold-400">
-          <span className="inline-block transition-transform group-open:rotate-90" aria-hidden="true">›</span> How is this worked out?
-        </summary>
-        <dl className="mt-2 text-sm">
-          <Line currency={currency} label="Monthly income" value={b.income} />
-          <Line currency={currency} label="Fixed expenses" value={b.fixedExpenses} minus />
-          <Line currency={currency} label="Saving for goals" value={b.goalSavings} minus />
-          <Line currency={currency} label="To spend this month" value={b.spendable} strong />
-          <Line currency={currency} label="Spent so far" value={b.spent} minus />
-          <Line currency={currency} label="Left this month" value={safeToSpend.month.amount} strong />
-        </dl>
-        <p className="mt-2 text-xs text-muted">
-          Weekly and daily split what’s left over the {b.daysLeft} day{b.daysLeft > 1 ? 's' : ''} left this month.
-        </p>
-      </details>
+      {showInfo && (
+        <section id="safe-to-spend-info" aria-labelledby="safe-to-spend-info-heading" className="rounded-xl border border-ink/10 px-4 py-3">
+          <h3 id="safe-to-spend-info-heading" className="text-sm font-semibold text-accent">How is this worked out?</h3>
+          <dl className="mt-2 text-sm">
+            <Line currency={currency} label="Monthly income" value={b.income} />
+            <Line currency={currency} label="Fixed expenses" value={b.fixedExpenses} minus />
+            <Line currency={currency} label="Saving for goals" value={b.goalSavings} minus />
+            <Line currency={currency} label="To spend this month" value={b.spendable} strong />
+            <Line currency={currency} label="Spent so far" value={b.spent} minus />
+            <Line currency={currency} label="Left this month" value={safeToSpend.month.amount} strong />
+          </dl>
+          <p className="mt-2 text-xs text-muted">
+            Weekly and daily split what’s left over the {b.daysLeft} day{b.daysLeft > 1 ? 's' : ''} left this month.
+          </p>
+        </section>
+      )}
 
       <TotalsTiles spent={today.spent} received={today.received} currency={currency} />
     </section>

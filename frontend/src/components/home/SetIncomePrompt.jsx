@@ -12,7 +12,7 @@ export default function SetIncomePrompt() {
       <h2 className="text-xl font-bold text-ink">How much is safe to spend today?</h2>
       <p className="max-w-sm text-base text-muted">Add your monthly income and Paiso will work out a daily amount for you.</p>
       <Link
-        to="/profile#money"
+        to="/profile/money"
         className="inline-flex h-11 items-center rounded-lg bg-brand-700 px-5 text-base font-semibold text-white hover:bg-brand-800 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
       >
         Add monthly income

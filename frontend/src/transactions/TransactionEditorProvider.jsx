@@ -12,7 +12,10 @@ export default function TransactionEditorProvider({ children }) {
   const openAdd = useCallback((prefill) => setEditing({ transaction: null, prefill: prefill?.title ? prefill : null }), [])
   const openEdit = useCallback((transaction) => setEditing({ transaction }), [])
 
-  const value = useMemo(() => ({ openAdd, openEdit, changeVersion }), [openAdd, openEdit, changeVersion])
+  // Lets other features (e.g. resolving an SMS review item) refresh pages that list transactions.
+  const notifyChanged = useCallback(() => setChangeVersion((v) => v + 1), [])
+
+  const value = useMemo(() => ({ openAdd, openEdit, changeVersion, notifyChanged }), [openAdd, openEdit, changeVersion, notifyChanged])
 
   return (
     <TransactionEditorContext value={value}>

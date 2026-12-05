@@ -5,6 +5,7 @@ import com.paiso.dto.response.FixedExpenseResponse;
 import com.paiso.entity.FixedExpense;
 import com.paiso.entity.ManualTransaction;
 import com.paiso.entity.User;
+import com.paiso.entity.enums.ReviewStatus;
 import com.paiso.exception.InvalidTokenException;
 import com.paiso.exception.NotFoundException;
 import com.paiso.exception.ResourceConflictException;
@@ -59,7 +60,7 @@ public class FixedExpenseService {
         Instant to = month.plusMonths(1).atDay(1).atStartOfDay(zone).toInstant();
 
         Map<UUID, BigDecimal> paid = new HashMap<>();
-        for (ManualTransaction t : transactionRepository.findByUserIdAndFixedExpenseIdIsNotNullAndOccurredAtGreaterThanEqualAndOccurredAtLessThan(userId, from, to)) {
+        for (ManualTransaction t : transactionRepository.findByUserIdAndReviewStatusAndFixedExpenseIdIsNotNullAndOccurredAtGreaterThanEqualAndOccurredAtLessThan(userId, ReviewStatus.OK, from, to)) {
             paid.merge(t.getFixedExpenseId(), t.getAmount(), BigDecimal::add);
         }
         return repository.findByUserIdOrderByCreatedAtAsc(userId).stream()

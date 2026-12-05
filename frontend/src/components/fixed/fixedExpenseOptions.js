@@ -52,9 +52,9 @@ export function fixedQuickPicks(ageGroup) {
   return PICKS.adult
 }
 
-/** "Due today", "Due in 3 days", "Was due 5 Dec", "Due 20 Dec" or "Every month". */
+/** "Due today", "Due in 3 days", "Was due 5 Dec", "Due 20 Dec", or '' when there's no due day. */
 export function dueLabel(expense, today = new Date()) {
-  if (!expense.dueDate) return 'Every month'
+  if (!expense.dueDate) return ''
   const [y, m, d] = expense.dueDate.split('-').map(Number)
   const due = new Date(y, m - 1, d)
   const start = new Date(today.getFullYear(), today.getMonth(), today.getDate())

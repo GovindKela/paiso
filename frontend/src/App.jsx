@@ -3,17 +3,18 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import AuthProvider from './auth/AuthProvider.jsx'
 import { GuestOnly, RequireAuth } from './auth/RouteGuards.jsx'
 import Spinner from './components/ui/Spinner.jsx'
-import GoalsPage from './pages/GoalsPage.jsx'
 import HomePage from './pages/HomePage.jsx'
-import LegalPage from './pages/LegalPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
-import OnboardingPage from './pages/OnboardingPage.jsx'
-import ProfilePage from './pages/ProfilePage.jsx'
-import SignupPage from './pages/SignupPage.jsx'
 import TransactionEditorProvider from './transactions/TransactionEditorProvider.jsx'
 
-// Loaded on demand: it pulls in the chart library, which login and home don't need.
+// Loaded on demand to keep the first download small: Activity pulls in the chart library, and the
+// others are visited less often than Login and Home.
 const ActivityPage = lazy(() => import('./pages/ActivityPage.jsx'))
+const GoalsPage = lazy(() => import('./pages/GoalsPage.jsx'))
+const LegalPage = lazy(() => import('./pages/LegalPage.jsx'))
+const OnboardingPage = lazy(() => import('./pages/OnboardingPage.jsx'))
+const ProfilePage = lazy(() => import('./pages/ProfilePage.jsx'))
+const SignupPage = lazy(() => import('./pages/SignupPage.jsx'))
 
 function PageSpinner() {
   return (
@@ -39,6 +40,7 @@ export default function App() {
               <Route path="/activity" element={<RequireAuth><ActivityPage /></RequireAuth>} />
               <Route path="/goals" element={<RequireAuth><GoalsPage /></RequireAuth>} />
               <Route path="/profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
+              <Route path="/profile/:section" element={<RequireAuth><ProfilePage /></RequireAuth>} />
               <Route path="*" element={<Navigate to="/home" replace />} />
             </Routes>
           </Suspense>

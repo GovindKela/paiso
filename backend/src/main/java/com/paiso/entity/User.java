@@ -89,6 +89,14 @@ public class User {
     @Column(nullable = false)
     private boolean sampleDataEnabled;
 
+    /** Bank-SMS import (the permission itself lives on the phone; this records the user's choice). */
+    @Column(nullable = false)
+    private boolean smsImportEnabled;
+
+    private java.time.LocalDate smsImportFrom;
+
+    private Instant smsLastSyncedAt;
+
     /** Which Safe to spend view Home opens with. */
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 5)
@@ -179,6 +187,31 @@ public class User {
 
     public void setSafeToSpendPeriod(SafeToSpendPeriod safeToSpendPeriod) {
         this.safeToSpendPeriod = safeToSpendPeriod;
+    }
+
+    /** Turning import on also ends the generated sample data: real transactions take over. */
+    public void updateSmsImport(boolean enabled, java.time.LocalDate from) {
+        this.smsImportEnabled = enabled;
+        this.smsImportFrom = from;
+        if (enabled) {
+            this.sampleDataEnabled = false;
+        }
+    }
+
+    public void markSmsSynced(Instant now) {
+        this.smsLastSyncedAt = now;
+    }
+
+    public boolean isSmsImportEnabled() {
+        return smsImportEnabled;
+    }
+
+    public java.time.LocalDate getSmsImportFrom() {
+        return smsImportFrom;
+    }
+
+    public Instant getSmsLastSyncedAt() {
+        return smsLastSyncedAt;
     }
 
     public boolean isSampleDataEnabled() {
