@@ -1,5 +1,6 @@
 package com.paiso.service;
 
+import com.paiso.entity.enums.ReviewStatus;
 import com.paiso.dto.response.FixedExpenseResponse;
 import com.paiso.dto.response.HomeResponse;
 import com.paiso.dto.response.MoneyTotals;
@@ -75,7 +76,7 @@ public class HomeService {
                 transactions,
                 fixedExpenses,
                 new HomeResponse.GettingStarted(
-                        manualTransactionRepository.existsByUserId(userId),
+                        manualTransactionRepository.existsByUserIdAndReviewStatus(userId, ReviewStatus.OK),
                         goalRepository.existsByUserId(userId),
                         ProfileService.isProfileComplete(user)));
     }

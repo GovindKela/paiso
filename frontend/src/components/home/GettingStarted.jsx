@@ -44,7 +44,7 @@ export default function GettingStarted({ status }) {
           <Link to="/goals" className={actionClass}>Set goal</Link>
         </Step>
         <Step done={status.completedProfile} title="Complete your profile">
-          <Link to="/profile#about" className={actionClass}>Complete</Link>
+          <Link to="/profile/details" className={actionClass}>Complete</Link>
         </Step>
       </ul>
     </section>

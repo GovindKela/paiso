@@ -1,6 +1,7 @@
 package com.paiso.service;
 
 import com.paiso.dto.response.TransactionResponse;
+import com.paiso.entity.enums.ReviewStatus;
 import com.paiso.mapper.TransactionMapper;
 import com.paiso.repository.ManualTransactionRepository;
 import org.springframework.stereotype.Component;
@@ -43,7 +44,7 @@ public class TransactionFeed {
         Stream<TransactionResponse> samples = !includeSamples ? Stream.empty() : first.datesUntil(last.plusDays(1))
                 .flatMap(day -> sampleGenerator.forDay(userId, day, zone, now).stream());
         Stream<TransactionResponse> manual = manualRepository
-                .findByUserIdAndOccurredAtGreaterThanEqualAndOccurredAtLessThanOrderByOccurredAtDesc(userId, from, to)
+                .findByUserIdAndReviewStatusAndOccurredAtGreaterThanEqualAndOccurredAtLessThanOrderByOccurredAtDesc(userId, ReviewStatus.OK, from, to)
                 .stream()
                 .map(mapper::toResponse);
 

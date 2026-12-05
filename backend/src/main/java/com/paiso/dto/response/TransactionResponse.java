@@ -2,6 +2,7 @@ package com.paiso.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.paiso.entity.enums.PaymentMethod;
+import com.paiso.entity.enums.ReviewStatus;
 import com.paiso.entity.enums.TransactionCategory;
 import com.paiso.entity.enums.TransactionDirection;
 
@@ -24,13 +25,18 @@ public record TransactionResponse(
         Source source,
         String note,
         /* The fixed expense this pays, if any (its amount then isn't counted twice). */
-        UUID fixedExpenseId) {
+        UUID fixedExpenseId,
+        ReviewStatus reviewStatus,
+        /* SMS imports: bank name and last 4 digits of the account, for display. */
+        String bank,
+        String accountLast4) {
 
-    public enum Source { SAMPLE, MANUAL }
+    /** SAMPLE = generated, MANUAL = typed by the user, SMS = imported from a bank SMS. MANUAL and SMS are editable. */
+    public enum Source { SAMPLE, MANUAL, SMS }
 
     /** A generated sample row (no note). */
     public TransactionResponse(UUID id, String title, TransactionCategory category, PaymentMethod paymentMethod,
                                TransactionDirection direction, BigDecimal amount, Instant occurredAt) {
-        this(id, title, category, paymentMethod, direction, amount, occurredAt, Source.SAMPLE, null, null);
+        this(id, title, category, paymentMethod, direction, amount, occurredAt, Source.SAMPLE, null, null, ReviewStatus.OK, null, null);
     }
 }

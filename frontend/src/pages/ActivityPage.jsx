@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { getActivity } from '../api/activityApi.js'
 import { useAuth } from '../auth/authContext.js'
-import AddTransactionButton from '../components/transactions/AddTransactionButton.jsx'
+import AddTransactionButton, { AddTransactionIconButton } from '../components/transactions/AddTransactionButton.jsx'
 import { useTransactionEditor } from '../transactions/transactionEditor.js'
 import DateRangeFilter from '../components/activity/DateRangeFilter.jsx'
 import DayGroupedTransactions from '../components/activity/DayGroupedTransactions.jsx'
@@ -83,8 +83,6 @@ export default function ActivityPage() {
     <AppShell width="max-w-6xl">
       <title>Activity · Paiso</title>
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-ink">Activity</h1>
-
         <DateRangeFilter key={`${from}|${to}`} from={from} to={to} onChange={(range) => updateParams({ ...range, category: null })} />
 
         {error && (
@@ -141,12 +139,12 @@ export default function ActivityPage() {
                 the absolutely positioned card doesn't add to the grid row height, so the left column sets it. */}
             <div className="lg:relative">
               <section aria-labelledby="transactions-heading" className={`${card} flex flex-col lg:absolute lg:inset-0`}>
-                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <div className="mb-2 flex items-center justify-between gap-2">
                   <div className="flex items-baseline gap-2">
                     <h2 id="transactions-heading" className="text-lg font-bold text-ink">Transactions</h2>
                     <span className="text-sm text-muted">{activity.transactions.totalItems} total</span>
                   </div>
-                  <AddTransactionButton compact />
+                  <AddTransactionIconButton />
                 </div>
                 {category && (
                   <button

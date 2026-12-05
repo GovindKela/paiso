@@ -35,8 +35,7 @@ export default function SpendingOverTimeChart({ spendingOverTime, currency }) {
 
   return (
     <figure className="relative">
-      <figcaption className="mb-3 text-sm text-muted">Money out {GRANULARITY_TEXT[granularity]}</figcaption>
-      <div className="h-64 w-full" aria-hidden="true">
+      <div className="mt-3 h-64 w-full" aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 8, right: 28, bottom: 0, left: 4 }} barCategoryGap={2}>
             <CartesianGrid vertical={false} stroke={colors.grid} />

@@ -3,6 +3,7 @@ import { getHome } from '../api/homeApi.js'
 import { useAuth } from '../auth/authContext.js'
 import { useTransactionEditor } from '../transactions/transactionEditor.js'
 import GettingStarted from '../components/home/GettingStarted.jsx'
+import ReviewInbox from '../components/imports/ReviewInbox.jsx'
 import FixedExpenseList from '../components/fixed/FixedExpenseList.jsx'
 import SafeToSpendCard from '../components/home/SafeToSpendCard.jsx'
 import SetIncomePrompt from '../components/home/SetIncomePrompt.jsx'
@@ -69,6 +70,7 @@ export default function HomePage() {
 
         {home && (
           <>
+            <ReviewInbox currency={home.currency} />
             <GettingStarted status={home.gettingStarted} />
             {home.safeToSpend ? (
               // key: reset the period switch to the saved preference when data reloads

@@ -18,7 +18,6 @@ const STATUS = {
 /** The monthly plan: income − usual spending = surplus, compared with what goals need. */
 export default function GoalsSummary({ summary, currency }) {
   const status = STATUS[summary.status]
-  const leftOver = Number(summary.monthlySurplus) - Number(summary.monthlyGoalSavings)
 
   return (
     <section aria-labelledby="plan-heading" className="rounded-2xl border border-ink/10 bg-surface p-5">
@@ -36,13 +35,12 @@ export default function GoalsSummary({ summary, currency }) {
 
       <dl className="mt-3 divide-y divide-ink/10">
         <Row label="Monthly income" value={summary.monthlyIncome === null ? 'Not set' : formatMoney(summary.monthlyIncome, currency)} />
-        <Row label="Usual spending (3-month average)" value={`${Number(summary.averageMonthlySpending) > 0 ? '−' : ''}${formatMoney(summary.averageMonthlySpending, currency)}`} />
-        <Row label="You can save each month" value={formatMoney(summary.monthlySurplus, currency)} strong />
-        <Row label="Your goals need each month" value={formatMoney(summary.monthlyGoalSavings, currency)} strong />
+        <Row label="Usual spending" value={`${Number(summary.averageMonthlySpending) > 0 ? '−' : ''}${formatMoney(summary.averageMonthlySpending, currency)}`} />
+        <Row label="Need to save" value={formatMoney(summary.monthlyGoalSavings, currency)} strong />
       </dl>
 
+      {(summary.status !== 'ON_TRACK' || summary.monthlyIncome === null) && (
       <p className="mt-3 text-base text-muted">
-        {summary.status === 'ON_TRACK' && <>Your goals fit your budget, with {formatMoney(String(leftOver), currency)} a month to spare.</>}
         {summary.status === 'AT_RISK' && (
           <>
             Your goals need <span className="font-semibold text-warning">{formatMoney(summary.shortfall, currency)}</span> more each month than you usually save.
@@ -52,10 +50,11 @@ export default function GoalsSummary({ summary, currency }) {
         {summary.status === 'NO_GOALS' && <>Set a goal to see how it fits into your month.</>}
         {summary.monthlyIncome === null && (
           <span className="mt-2 block">
-            <Link to="/profile#money" className="font-semibold text-accent underline underline-offset-4">Add your monthly income</Link> to see what you can save.
+            <Link to="/profile/money" className="font-semibold text-accent underline underline-offset-4">Add your monthly income</Link> to see what you can save.
           </span>
         )}
       </p>
+      )}
     </section>
   )
 }

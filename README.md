@@ -41,6 +41,32 @@ curl -X POST http://localhost:8080/api/v1/auth/register \
   -d '{"fullName":"Asha Rao","phone":"+919876543210","email":"asha@example.com","password":"Str0ng!Pass"}'
 ```
 
+## Android app (`mobile/`, React Native 0.88, JavaScript)
+
+Same screens and look as the website (shared palette, light/dark): log in, sign up and the sign-up questions (plus a bank-SMS step), and bottom tabs Home · Activity · (+ add transaction) · Goals · Profile with every website feature (Safe-to-spend meter, fixed expenses, review inbox, date-range charts, goals, profile photo, security, delete account, SMS import settings). Libraries: react-navigation (stack + bottom tabs), react-native-svg (icons, meter, charts), react-native-image-picker, @react-native-community/datetimepicker, react-native-keychain.
+
+```bash
+# Emulator (created once: Pixel 7, Android 16 / API 36, 2 GB RAM)
+"$ANDROID_HOME/emulator/emulator" -avd Paiso_API_36
+# Backend must be running (docker compose up -d). The emulator reaches it at http://10.0.2.2:8080.
+cd mobile
+npm install
+npx react-native start                      # Metro, keep running
+JAVA_HOME=<path to JDK 17> npx react-native run-android
+npm test                                    # SMS parser tests
+```
+
+Simulate a bank SMS on the emulator: `adb emu sms send AX-HDFCBK "Rs.349.50 debited from a/c **4321 to VPA swiggy@icici UPI Ref 123"`.
+
+How SMS import works:
+- `android/.../sms/BankSmsFilter.kt` keeps only bank-sender (DLT id like `AX-HDFCBK`), non-OTP messages that mention money; nothing else reaches JavaScript.
+- `src/sms/parseBankSms.js` extracts amount, debit/credit, merchant/UPI id, bank, last 4 digits and a confidence flag on the phone. Only these fields are uploaded (`POST /api/v1/imports/sms`); the message text never leaves the device.
+- Each message gets a SHA-256 `externalRef` (sender + time + text) on the phone, so re-uploads are ignored by the server.
+- Sync runs on app open/resume (from the chosen start date, or 2 days before the last sync) and live while the app is open.
+- The app sends `X-Paiso-Client: android`: the refresh token comes back in the response body and is stored in the Android Keystore (`react-native-keychain`), not in a cookie.
+
+> **Before Play Store release:** READ_SMS / RECEIVE_SMS are restricted permissions. Submit Google Play's Permissions Declaration Form (SMS-based money management use case), add a release API URL in `src/config.js`, and update the privacy policy.
+
 ## Tests
 
 ```bash
@@ -106,6 +132,20 @@ Manual entries are merged with the generated sample data by `TransactionFeed` (o
 | PUT / DELETE | `/api/v1/fixed-expenses/{id}` | same / - | 200 / 204 (linked payments stay, unlinked) |
 
 Up to 30 per user. Pay one by creating a transaction with `fixedExpenseId` (money out only, own expenses only). Entered during sign-up (skippable step), in Profile, or from the Home card.
+
+### Bank-SMS import (Phase 1: backend + web; the Android app is Phase 2)
+
+The phone parses bank SMS and uploads **only extracted fields**; there is no field for message text, so raw SMS/OTPs never reach the server.
+
+| Method | Path | Body | Result |
+|--------|------|------|--------|
+| GET / PUT | `/api/v1/imports/sms/settings?tz=` | `enabled, importFrom (<= 1 year back)` | settings + `pendingReview`. Turning on disables sample data |
+| POST   | `/api/v1/imports/sms?tz=` | `items[]` (max 200): `externalRef (sha256 hex), occurredAt, direction, amount, merchant, paymentMethod, bank?, accountLast4?, confident` | `{imported, skippedAlreadyImported, skippedOutOfRange, needsReview, possibleDuplicates}` |
+| DELETE | `/api/v1/imports/sms/data` | - | `{deleted}`: removes all SMS-imported transactions |
+| GET    | `/api/v1/imports/review` | - | items waiting for review (+ the manual entry a duplicate may repeat) |
+| POST   | `/api/v1/imports/review/{id}/confirm` or `/merge`; DELETE `/api/v1/imports/review/{id}` | - | 204 |
+
+Rules: rejected (409) unless import is on; idempotent per `externalRef`; items before the start date / older than 1 year / in the future are skipped. `confident: false` -> NEEDS_REVIEW; same amount + direction as a manual entry within 2 hours -> POSSIBLE_DUPLICATE. Only `OK` rows count in lists, totals, charts and Safe to spend. Category: the user's learned rule for that merchant, else a built-in keyword list; re-categorising an imported row teaches the rule.
 
 ### Profile & account
 

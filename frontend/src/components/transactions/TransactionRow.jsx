@@ -11,6 +11,8 @@ export default function TransactionRow({ transaction, currency }) {
   const { openEdit } = useTransactionEditor()
   const isCredit = transaction.direction === 'CREDIT'
   const isManual = transaction.source === 'MANUAL'
+  const isSms = transaction.source === 'SMS'
+  const editable = isManual || isSms
   const amountText = formatMoney(transaction.amount, currency, { sign: isCredit ? '+' : '-' })
 
   const content = (
@@ -20,6 +22,11 @@ export default function TransactionRow({ transaction, currency }) {
         <p className="flex items-center gap-2 text-lg font-semibold text-ink">
           <span className="truncate">{transaction.title}</span>
           {isManual && <span className="shrink-0 rounded-full bg-gold-300/30 px-2 py-0.5 text-xs font-semibold text-ink">Added by you</span>}
+          {isSms && (
+            <span className="shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-accent">
+              From SMS{transaction.bank ? ` · ${transaction.bank}${transaction.accountLast4 ? ` ••${transaction.accountLast4}` : ''}` : ''}
+            </span>
+          )}
         </p>
         <p className="text-sm text-muted">
           {categoryLabel(transaction.category)} · {PAYMENT_METHOD_LABELS[transaction.paymentMethod] ?? transaction.paymentMethod} ·{' '}
@@ -36,7 +43,7 @@ export default function TransactionRow({ transaction, currency }) {
 
   return (
     <li>
-      {isManual ? (
+      {editable ? (
         <button
           type="button"
           onClick={() => openEdit(transaction)}

@@ -53,14 +53,12 @@ export default function PhotoSection({ profile, onChange }) {
     }
   }
 
-  const memberSince = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' }).format(new Date(profile.memberSince))
-
   return (
     <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
       <Avatar name={profile.fullName} photoVersion={profile.photoVersion} size="size-24" textSize="text-3xl" />
       <div className="min-w-0 flex-1">
         <h1 className="truncate text-2xl font-bold text-ink">{profile.fullName}</h1>
-        <p className="text-base text-muted">{profile.phone} · Member since {memberSince}</p>
+        <p className="truncate text-base text-muted">{profile.phone}{profile.email ? ` · ${profile.email}` : ''}</p>
         <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
           <button
             type="button"
